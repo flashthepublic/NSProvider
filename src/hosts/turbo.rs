@@ -19,10 +19,7 @@ pub fn video_id(url: &str) -> Option<String> {
 
 /// What its player asks: the video's signed file.
 pub fn ask(id: &str) -> Ask {
-    Ask {
-        url: format!("https://{}/api/sign?v={}", DOMAINS[0], id),
-        json: None,
-    }
+    Ask::json_get(format!("https://{}/api/sign?v={}", DOMAINS[0], id))
 }
 
 /// The answer of [`ask`].
