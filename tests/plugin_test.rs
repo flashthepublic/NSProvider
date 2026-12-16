@@ -35,7 +35,7 @@ fn its_infos_carry_its_repo() {
     let output = plugin.call::<&str, &str>("infos", "").unwrap();
     let infos: PluginInformation = serde_json::from_str(output).unwrap();
     assert_eq!(infos.name, "NSProvider");
-    assert_eq!(infos.version, 2);
+    assert_eq!(infos.version, 3);
     assert_eq!(
         infos.repo.as_deref(),
         Some("https://github.com/flashthepublic/NSProvider")

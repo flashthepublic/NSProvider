@@ -16,9 +16,9 @@ use rs_plugin_common_interfaces::{
 };
 use url::Url;
 
-/// The User-Agent of the files whose host refuses other clients: a browser's. The
-/// plugin's own calls keep the client's: some hosts refuse a browser's User-Agent over
-/// another client's connection.
+/// The User-Agent of the calls and files of a host that refuses other clients: a
+/// browser's. Other hosts are asked with the client's own: some refuse a browser's
+/// User-Agent over another client's connection.
 pub const BROWSER_USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,13 +46,15 @@ pub struct Video {
 }
 
 /// What to ask a host: a GET, or a POST of a JSON body; `accept` is the type it answers,
-/// `referer` the page that asks, when the host wants one.
+/// `referer` the page that asks, when the host wants one, `user_agent` the User-Agent
+/// sent in place of the client's own.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ask {
     pub url: String,
     pub json: Option<String>,
     pub accept: &'static str,
     pub referer: Option<String>,
+    pub user_agent: Option<&'static str>,
 }
 
 impl Ask {
@@ -63,6 +65,7 @@ impl Ask {
             json: None,
             accept: "application/json",
             referer: None,
+            user_agent: None,
         }
     }
 
@@ -81,6 +84,7 @@ impl Ask {
             json: None,
             accept: "text/html,*/*",
             referer: None,
+            user_agent: None,
         }
     }
 }
