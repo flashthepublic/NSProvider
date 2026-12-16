@@ -128,7 +128,8 @@ fn turbo_is_asked_for_the_signed_file() {
             url: "https://turbo.cr/api/sign?v=abc123".into(),
             json: None,
             accept: "application/json",
-            referer: None
+            referer: None,
+            user_agent: None
         }
     );
 }
@@ -178,7 +179,8 @@ fn vidara_is_asked_for_the_stream() {
             url: "https://vidara.to/api/stream".into(),
             json: Some(r#"{"filecode":"abc123"}"#.into()),
             accept: "application/json",
-            referer: None
+            referer: None,
+            user_agent: None
         }
     );
 }
@@ -274,7 +276,8 @@ fn doodstream_is_asked_its_player_on_the_link_s_domain() {
             url: "https://playmogo.com/e/abc123".into(),
             json: None,
             accept: "text/html,*/*",
-            referer: None
+            referer: None,
+            user_agent: None
         }
     );
 }
@@ -372,11 +375,11 @@ fn lulustream_links_are_its_videos_on_any_of_its_domains() {
 }
 
 #[test]
-fn lulustream_is_asked_the_video_s_page_on_the_link_s_domain() {
-    assert_eq!(
-        ask("https://lplaygo.com/e/abcdefgh1234").url,
-        "https://lplaygo.com/abcdefgh1234"
-    );
+fn lulustream_is_asked_the_video_s_page_on_the_link_s_domain_as_a_browser() {
+    let page = ask("https://lplaygo.com/e/abcdefgh1234");
+    assert_eq!(page.url, "https://lplaygo.com/abcdefgh1234");
+    // Its stream's token is tied to that User-Agent: the stream carries the same.
+    assert_eq!(page.user_agent, Some(BROWSER_USER_AGENT));
 }
 
 const LULU_PAGE: &str = r#"<html><head><title>Loading...</title></head><body>

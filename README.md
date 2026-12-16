@@ -15,7 +15,7 @@ one credential.
 | Turbo | `turbo.cr/v/<id>`, `turbo.cr/embed/<id>` | The signed file its player asks for (`/api/sign?v=<id>`): plays and downloads as it is, with no referer or cookie, for a few hours. `finalPublic`, not permanent, a video named as it was uploaded. |
 | Vidara | `vidara.to/v/<code>`, `vidara.so/v/<code>`, `vjobaio.com/e/<code>` (its player) | The stream its player asks for (`POST /api/stream`, `{"filecode": "<code>"}`): an HLS playlist whose token is tied to the address that asked, for a few hours. `finalPrivate` (the server reads it: a playlist goes to yt-dlp), not permanent, a video with its title and thumbnail when the request has none. |
 | DoodStream | `<domain>/d/<code>`, `<domain>/e/<code>` (its player), on any of its domains (`playmogo.com`, `dood.*`, `d000d.com`, … in `src/hosts/doodstream.rs`) | Its player page (`/e/<code>`, on the link's domain) gives a `pass_md5` path; asked with the page as referer, it answers the base of the file's link, completed as the player does (ten letters, `?token=<token>&expiry=<any>`). An MP4 tied to the address that asked, wanting the domain as referer: `finalPrivate`, not permanent, a video with its page's title and thumbnail when the request has none. |
-| LuluStream | `<domain>/<code>`, `<domain>/e/<code>`, `<domain>/d/<code>` (a code of 12 lowercase letters or digits), on any of its domains (`luplaylu.com`, `lplaygo.com`, `lulustream.com`, … in `src/hosts/lulustream.rs`) | Its page (`/<code>`, on the link's domain) packs its player's setup in a script (`eval(function(p,a,c,k,e,d)…)`): unpacked, its sources give an HLS playlist tied to the address that asked, which refuses clients other than a browser. `finalPrivate`, with the domain as referer and a browser's User-Agent, not permanent, a video with its page's title and thumbnail when the request has none. |
+| LuluStream | `<domain>/<code>`, `<domain>/e/<code>`, `<domain>/d/<code>` (a code of 12 lowercase letters or digits), on any of its domains (`luplaylu.com`, `lplaygo.com`, `lulustream.com`, … in `src/hosts/lulustream.rs`) | Its page (`/<code>`, on the link's domain) packs its player's setup in a script (`eval(function(p,a,c,k,e,d)…)`): unpacked, its sources give an HLS playlist tied to the address that asked, tied to the User-Agent that asked the page (a browser's) and refusing any other. `finalPrivate`, with the domain as referer and that User-Agent, not permanent, a video with its page's title and thumbnail when the request has none. |
 
 For every host:
 
@@ -26,8 +26,9 @@ For every host:
   limit 429, another error 502; any other link is not this plugin's (404).
 - The referer of the site that linked the video is not sent with its file: a file gets
   its host's referer when it wants one.
-- The plugin's calls to a host send the client's own User-Agent: some hosts refuse a
-  browser's over another client's connection.
+- The plugin's calls to a host send the client's own User-Agent (some hosts refuse a
+  browser's over another client's connection), except LuluStream's, asked as a browser.
+  The User-Agent a file wants is the one its page was asked with.
 - When a host moves, put its new domain first in its `DOMAINS` (`src/hosts/<host>.rs`)
   and keep the old ones. DoodStream and LuluStream are asked on the link's own domain:
   for them, add the new domain anywhere in the list.

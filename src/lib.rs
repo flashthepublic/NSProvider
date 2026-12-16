@@ -55,9 +55,12 @@ pub fn process(Json(input): Json<RsRequestPluginRequest>) -> FnResult<Json<RsReq
     let gone = || error(format!("This {} video is gone", host.name()), 410);
     let mut ask = host.ask(&video);
     for _ in 0..MAX_ASKS {
-        // The client's own User-Agent: a browser's, over this client's connection, is
-        // what some hosts refuse.
+        // The client's own User-Agent unless the host wants another: a browser's, over
+        // this client's connection, is what some hosts refuse.
         let mut call = HttpRequest::new(&ask.url).with_header("Accept", ask.accept);
+        if let Some(user_agent) = ask.user_agent {
+            call = call.with_header("User-Agent", user_agent);
+        }
         if let Some(referer) = &ask.referer {
             call = call.with_header("Referer", referer);
         }

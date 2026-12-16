@@ -2,7 +2,7 @@
 //! link, on any of its domains. Its page holds the player's setup packed in a script
 //! (`eval(function(p,a,c,k,e,d)…)`): unpacked, its sources give the video's stream.
 
-use super::{between, html_text, link_request, with_browser_agent, Ask, Step};
+use super::{between, html_text, link_request, with_browser_agent, Ask, Step, BROWSER_USER_AGENT};
 use rs_plugin_common_interfaces::{
     request::{RsRequest, RsRequestStatus},
     RsFileType,
@@ -44,9 +44,14 @@ pub fn video_code(url: &str) -> Option<String> {
     .then(|| code.to_string())
 }
 
-/// The video's page, on the link's domain: its player, and its title.
+/// The video's page, on the link's domain: its player, and its title. Asked as a browser:
+/// the stream's token is tied to the User-Agent that asked the page, and the stream
+/// refuses any but a browser's.
 pub fn ask(domain: &str, code: &str) -> Ask {
-    Ask::page(format!("https://{domain}/{code}"))
+    Ask {
+        user_agent: Some(BROWSER_USER_AGENT),
+        ..Ask::page(format!("https://{domain}/{code}"))
+    }
 }
 
 /// The video's stream from its page, with its title and thumbnail. `Err` says why there
