@@ -25,10 +25,10 @@ struct StreamAsk<'a> {
 
 /// What its player asks: the video's stream, a POST of its code.
 pub fn ask(code: &str) -> Ask {
-    Ask {
-        url: format!("https://{}/api/stream", DOMAINS[0]),
-        json: Some(serde_json::to_string(&StreamAsk { filecode: code }).unwrap_or_default()),
-    }
+    Ask::json_post(
+        format!("https://{}/api/stream", DOMAINS[0]),
+        serde_json::to_string(&StreamAsk { filecode: code }).unwrap_or_default(),
+    )
 }
 
 /// The answer of [`ask`].
